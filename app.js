@@ -130,11 +130,19 @@
   // ================================================================ modales
 
   let modalAbierto = null;
-  function abrirModal(html, { etiqueta = 'Diálogo', alCerrar } = {}) {
+  function abrirModal(html, { etiqueta = 'Diálogo', alCerrar, clase = '' } = {}) {
     cerrarModal();
     const fondo = document.createElement('div');
     fondo.className = 'modal-fondo';
-    fondo.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(etiqueta)}">${html}</div>`;
+    fondo.innerHTML = `<div class="modal ${clase}" role="dialog" aria-modal="true" aria-label="${esc(etiqueta)}">${html}</div>`;
+    // Estructura fija: el cuerpo se desplaza y el pie con los botones queda siempre visible,
+    // sin que nada pase por debajo de él.
+    const caja = fondo.firstElementChild;
+    const pie = caja.querySelector(':scope > .modal__pie');
+    const cuerpo = document.createElement('div');
+    cuerpo.className = 'modal__cuerpo';
+    [...caja.childNodes].forEach((n) => { if (n !== pie) cuerpo.appendChild(n); });
+    caja.insertBefore(cuerpo, pie);
     $('#modales').appendChild(fondo);
     const anterior = document.activeElement;
     const enfocables = () => $$('button:not([disabled]), a[href], input:not([disabled]), textarea, select', fondo);
@@ -216,12 +224,14 @@
           <div><strong>Modo demostración local</strong><span>Respuestas con reglas predefinidas. Nada sale de tu navegador.</span></div>
         </label>
       </fieldset>
-      <label class="casilla" style="margin-top:18px"><input type="checkbox" id="acepto"><span>Leí la información y acepto participar en estas condiciones.</span></label>
-      <p class="campo__error" id="error-acepto" hidden>Marca la casilla para continuar.</p>
-      <div class="modal__pie">
-        <button type="button" class="btn" data-cerrar>Cancelar</button>
-        <button type="button" class="btn btn--primario" data-aceptar>Aceptar y continuar</button>
-      </div>`, { etiqueta: 'Consentimiento informado' });
+      <div class="modal__pie modal__pie--consentimiento">
+        <label class="casilla"><input type="checkbox" id="acepto"><span>Leí la información y acepto participar en estas condiciones.</span></label>
+        <p class="campo__error" id="error-acepto" hidden>Marca la casilla para continuar.</p>
+        <div class="acciones">
+          <button type="button" class="btn" data-cerrar>Cancelar</button>
+          <button type="button" class="btn btn--primario" data-aceptar>Aceptar y continuar</button>
+        </div>
+      </div>`, { etiqueta: 'Consentimiento informado', clase: 'modal--ancho' });
     $('[data-aceptar]', m.fondo).addEventListener('click', () => {
       if (!$('#acepto', m.fondo).checked) {
         $('#error-acepto', m.fondo).hidden = false;
@@ -697,7 +707,7 @@
         ? `<div class="chat__fin"><p>La entrevista está finalizada.</p><a class="btn btn--primario" href="#ficha">Ver la ficha de conocimiento</a></div>`
         : `<div class="chat__fin"><p>Los seis temas están completos.</p><button type="button" class="btn btn--primario" data-accion="finalizar-entrevista" ${UI.reproduciendo ? 'disabled' : ''}>Finalizar entrevista y ver la ficha</button></div>`;
     } else {
-    const placeholder = 'Escribe tu respuesta. Enter envía; Mayús + Enter hace un salto de línea.';
+    const placeholder = window.innerWidth <= 760 ? 'Escribe tu respuesta' : 'Escribe tu respuesta. Enter envía; Mayús + Enter hace un salto de línea.';
     entrada.innerHTML = `${ayudas}
       <div class="chat__fila">
         <label class="oculto-visual" for="texto-chat">Tu respuesta</label>
@@ -1438,6 +1448,8 @@
     }
     const visibles = Object.entries(habs).filter(([, n]) => n >= 5).sort((a, b) => b[1] - a[1]);
     const ocultas = Object.entries(habs).filter(([, n]) => n < 5).length;
+    const brechasVisibles = Object.entries(brechas).filter(([, n]) => n >= 5).sort((a, b) => b[1] - a[1]);
+    const rutasVisibles = Object.entries(rutas).filter(([, n]) => n >= 5).sort((a, b) => b[1] - a[1]);
     const barras = (pares, total, verde = false, sufijo = '') => `<ul class="barras ${verde ? 'barras--verde' : ''}">${pares.map(([nombre, n]) => `<li><span>${esc(nombre)}</span><span class="barras__barra"><i style="width:${Math.round((100 * n) / total)}%"></i></span><b>${n}${sufijo}</b></li>`).join('')}</ul>`;
     const maxB = Math.max(...Object.values(brechas));
     const maxR = Math.max(...Object.values(rutas));
@@ -1451,15 +1463,15 @@
         <div class="kpi"><span>Rutas aprobadas por orientador</span><strong>${rev.aprobada}</strong></div>
         <div class="kpi"><span>Pendientes de revisión</span><strong>${rev.pendiente}</strong></div>
       </div>
-      <p class="apagado pequeno" style="margin-top:10px">${incluir ? 'Incluye el caso de esta sesión, de forma anónima.' : 'Los datos son ficticios.'} Grupos de menos de cinco personas no se muestran por separado.</p>
-      <div class="rejilla rejilla--2" style="margin-top:24px">
+      <p class="apagado pequeno" style="margin-top:10px">${incluir ? 'Incluye el caso de esta sesión, de forma anónima.' : 'Los datos son ficticios.'} En habilidades, brechas y rutas, los grupos de menos de cinco personas no se muestran por separado.</p>
+      <div class="rejilla rejilla--2 rejilla--graficas" style="margin-top:24px">
         <div class="panel"><h3>Habilidades más frecuentes</h3><p class="apagado pequeno" style="margin:4px 0 14px">Personas con la habilidad respaldada, de ${evaluados} evaluadas.</p>
           ${barras(visibles.map(([id, n]) => [nombreHab(id), n]), evaluados)}
           ${ocultas ? `<p class="apagado pequeno" style="margin-top:12px">${ocultas} habilidades con menos de cinco personas se agrupan para proteger la privacidad.</p>` : ''}</div>
         <div class="panel"><h3>Áreas con mayor necesidad de capacitación</h3><p class="apagado pequeno" style="margin:4px 0 14px">Personas con esa brecha en su perfil de interés.</p>
-          ${barras(Object.entries(brechas).sort((a, b) => b[1] - a[1]).map(([id, n]) => [D.TEMAS[id].base.titulo, n]), maxB, true)}</div>
+          ${barras(brechasVisibles.map(([id, n]) => [D.TEMAS[id].base.titulo, n]), maxB, true)}</div>
         <div class="panel"><h3>Rutas de aprendizaje recomendadas</h3><p class="apagado pequeno" style="margin:4px 0 14px">Perfil de interés elegido en cada ruta.</p>
-          ${barras(Object.entries(rutas).sort((a, b) => b[1] - a[1]).map(([id, n]) => [D.perfil[id].nombre, n]), maxR)}</div>
+          ${barras(rutasVisibles.map(([id, n]) => [D.perfil[id].nombre, n]), maxR)}</div>
         <div class="panel"><h3>Estado de las revisiones</h3><p class="apagado pequeno" style="margin:4px 0 4px">${totalRev} rutas enviadas a revisión.</p>
           <div class="apilada" role="img" aria-label="${Object.entries(rev).map(([k, n]) => `${ESTADOS[k]}: ${n}`).join(', ')}">${Object.entries(rev).map(([k, n]) => `<i style="width:${(100 * n) / totalRev}%;background:${colores[k]}"></i>`).join('')}</div>
           <div class="leyenda">${Object.entries(rev).map(([k, n]) => `<span><i style="background:${colores[k]}"></i>${ESTADOS[k]}: <b>${n}</b></span>`).join('')}</div></div>
@@ -1567,7 +1579,12 @@
 
   function renderDemo() {
     const cont = $('#demo');
-    if (!S.demo.activa) { cont.innerHTML = ''; document.body.classList.remove('con-demo'); return; }
+    if (!S.demo.activa) {
+      cont.innerHTML = '';
+      document.body.classList.remove('con-demo');
+      document.body.style.removeProperty('--alto-demo');
+      return;
+    }
     document.body.classList.add('con-demo');
     const i = S.demo.paso;
     const p = PASOS_DEMO[i];
@@ -1577,12 +1594,44 @@
           <div class="demo__puntos" aria-hidden="true">${PASOS_DEMO.map((_, k) => `<i class="${k <= i ? 'si' : ''}"></i>`).join('')}</div></div>
         <p class="demo__nota">${esc(p.nota)}</p>
         <div class="demo__acciones">
-          <button type="button" class="btn btn--claro btn--chico" data-accion="demo-anterior" ${i === 0 ? 'disabled' : ''}>Anterior</button>
+          <button type="button" class="btn btn--claro btn--chico" data-accion="demo-anterior" ${i === 0 ? 'disabled' : ''} aria-label="Paso anterior"><span class="demo__icono" aria-hidden="true">‹</span><span class="demo__txt">Anterior</span></button>
           <button type="button" class="btn btn--primario btn--chico" data-accion="demo-siguiente">${i === PASOS_DEMO.length - 1 ? 'Terminar' : 'Siguiente'}</button>
-          <button type="button" class="btn btn--claro btn--chico" data-accion="demo-salir" aria-label="Salir de la demostración">Salir</button>
+          <button type="button" class="btn btn--claro btn--chico" data-accion="demo-salir" aria-label="Salir de la demostración"><span class="demo__icono" aria-hidden="true">✕</span><span class="demo__txt">Salir</span></button>
         </div>
       </div>
     </div>`;
+    ajustarAltoDemo();
+  }
+
+  // El contenido nunca debe quedar debajo de la barra de demostración, sea cual sea su alto.
+  function ajustarAltoDemo() {
+    requestAnimationFrame(() => {
+      const barra = $('#demo .demo');
+      if (barra) document.body.style.setProperty('--alto-demo', `${Math.ceil(barra.getBoundingClientRect().height)}px`);
+      ajustarAltoChat();
+    });
+  }
+
+  // El chat ocupa el alto disponible de la pantalla, para que la caja de respuesta
+  // siempre se vea completa (también con la barra de demostración abajo).
+  function ajustarAltoChat() {
+    const chat = $('.chat');
+    if (!chat) return;
+    const barra = $('#demo .demo');
+    const abajo = (barra ? barra.getBoundingClientRect().height : 0) + 16;
+    const arriba = chat.getBoundingClientRect().top + window.scrollY;
+    const disponible = window.innerHeight - arriba - abajo;
+    const minimo = window.innerWidth <= 760 ? 400 : 360;
+    chat.style.height = `${Math.round(Math.min(760, Math.max(minimo, disponible)))}px`;
+  }
+  window.addEventListener('resize', () => { if (S.demo.activa) ajustarAltoDemo(); else ajustarAltoChat(); });
+
+  // En pantallas angostas el riel es una fila con desplazamiento: se centra el paso actual.
+  function centrarPasoActual() {
+    const ol = $('.riel ol');
+    const actual = $('.riel__paso--actual');
+    if (!ol || !actual || ol.scrollWidth <= ol.clientWidth) return;
+    ol.scrollLeft = Math.max(0, actual.offsetLeft - ol.offsetLeft - (ol.clientWidth - actual.offsetWidth) / 2);
   }
 
   async function iniciarDemo() {
@@ -1724,9 +1773,11 @@
     document.title = v === 'inicio' ? 'Ruta Laboral' : `${({ perfil: 'Perfil', entrevista: 'Entrevista', ficha: 'Ficha de conocimiento', matriz: 'Matriz de habilidades', ruta: 'Ruta de aprendizaje', resultado: 'Resultado', orientador: 'Panel del orientador', empresa: 'Panel de empresa', transparencia: 'IA y privacidad' })[v]} | Ruta Laboral`;
     if (v === 'entrevista' && S.perfilGuardado) {
       pintarChat();
+      requestAnimationFrame(ajustarAltoChat);
       if (!S.entrevista.mensajes.length && !S.entrevista.finalizada) iniciarEntrevista();
     }
     renderDemo();
+    centrarPasoActual();
     if (arriba) {
       window.scrollTo(0, 0);
       main.focus({ preventScroll: true });

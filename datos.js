@@ -333,7 +333,7 @@ RL.datos = (() => {
       medicion: 14, registro: 12, ensenanza: 9, equipo: 8, digital: 6, electricidad: 4, hmi: 3, neumatica: 3, plc: 1,
     },
     brechas: { electricidad: 15, digital: 13, neumatica: 11, hmi: 9, plc: 8, medicion: 5 },
-    rutas: { mantenimiento_asistido: 12, inspeccion_calidad: 8, operacion_automatizada: 7, formador_documentador: 4 },
+    rutas: { mantenimiento_asistido: 12, inspeccion_calidad: 8, operacion_automatizada: 6, formador_documentador: 5 },
     conocimientos: [
       { tema: 'Procedimientos de arranque y cambio de referencia', area: 'Operación', registros: 38 },
       { tema: 'Señales de falla reconocidas por sonido, olor o vibración', area: 'Mantenimiento', registros: 27 },
