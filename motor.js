@@ -266,23 +266,36 @@ RL.motor = (() => {
         descartadas.push({ id, nombre: def.nombre, cita, motivo: 'La cita es demasiado corta para respaldar la habilidad.' });
         continue;
       }
-      const fuente = fuentes.find((f) => f.norm.includes(nc));
+      let fuente = fuentes.find((f) => f.norm.includes(nc));
+      let evidencia = cita;
+      let citaNorm = nc;
+      let ajustada = false;
       if (!fuente) {
-        const motivo = intereses.includes(nc)
-          ? 'La frase viene de lo que quiere aprender, no de lo que ya sabe hacer.'
-          : 'La IA la propuso, pero la frase que citó no aparece en las palabras del trabajador.';
-        descartadas.push({ id, nombre: def.nombre, cita, motivo });
-        continue;
+        if (intereses.includes(nc)) {
+          descartadas.push({ id, nombre: def.nombre, cita, motivo: 'La frase viene de lo que quiere aprender, no de lo que ya sabe hacer.' });
+          continue;
+        }
+        // La IA a veces cambia una palabra o une dos frases. Se busca el tramo literal más
+        // largo que sí dijo el trabajador y, si respalda la habilidad, se usa ese tramo.
+        const m = fragmentoLiteral(nc, fuentes, id);
+        if (!m) {
+          descartadas.push({ id, nombre: def.nombre, cita, motivo: 'La IA la propuso, pero la frase que citó no aparece en las palabras del trabajador.' });
+          continue;
+        }
+        fuente = m.fuente;
+        evidencia = m.texto;
+        citaNorm = m.norm;
+        ajustada = true;
       }
       // La negación se revisa en la oración completa de donde sale la cita, para que una cita
       // recortada («traen PLC») no oculte el resto («pero de eso no sé nada»).
-      const oc = oracionesDeCita(fuente.texto, nc).flatMap((o) => ocurrencias(o).lista).filter((o) => o.id === id);
+      const oc = oracionesDeCita(fuente.texto, citaNorm).flatMap((o) => ocurrencias(o).lista).filter((o) => o.id === id);
       if (oc.length && oc.every((o) => o.negada)) {
         descartadas.push({ id, nombre: def.nombre, cita, motivo: 'En esa frase el trabajador dice que no la maneja.' });
         continue;
       }
       vistas.add(id);
-      habilidades.push({ id, evidencia: cita, fuente: fuente.etiqueta, origen: 'ia' });
+      habilidades.push({ id, evidencia, fuente: fuente.etiqueta, origen: 'ia', ajustada });
     }
 
     const noIncluidas = Array.isArray(resultado && resultado.no_incluidas) ? resultado.no_incluidas : [];
@@ -295,6 +308,44 @@ RL.motor = (() => {
     const orden = D.HABILIDADES.map((x) => x.id);
     habilidades.sort((a, b) => orden.indexOf(a.id) - orden.indexOf(b.id));
     return { habilidades, descartadas };
+  }
+
+  // Busca el tramo continuo de palabras más largo que la cita comparte con lo que escribió el
+  // trabajador. Se acepta si contiene una palabra clave de la habilidad (y al menos 4 palabras)
+  // o si cubre la mayor parte de la cita. Devuelve el texto original del trabajador, no el de la IA.
+  function fragmentoLiteral(citaNorm, fuentes, id) {
+    const q = citaNorm.split(' ').filter(Boolean);
+    let mejor = null;
+    for (const f of fuentes) {
+      const t = f.norm.split(' ').filter(Boolean);
+      let previo = new Array(q.length + 1).fill(0);
+      for (let i = 1; i <= t.length; i++) {
+        const actual = new Array(q.length + 1).fill(0);
+        for (let j = 1; j <= q.length; j++) {
+          if (t[i - 1] !== q[j - 1]) continue;
+          actual[j] = previo[j - 1] + 1;
+          const largo = actual[j];
+          const termina = i === t.length || j === q.length || t[i] !== q[j];
+          if (!termina || largo < 4) continue;
+          const tramo = t.slice(i - largo, i).join(' ');
+          const clave = ocurrencias(tramo).lista.some((o) => o.id === id && !o.negada);
+          const puntaje = (clave ? 1000 : 0) + largo;
+          if (!mejor || puntaje > mejor.puntaje) mejor = { puntaje, largo, clave, fuente: f, tramo };
+        }
+        previo = actual;
+      }
+    }
+    if (!mejor) return null;
+    if (!(mejor.clave || mejor.largo >= Math.max(5, Math.ceil(q.length * 0.6)))) return null;
+    // Recuperar el texto original (con tildes y mayúsculas) de la cláusula donde está el tramo.
+    for (const o of oraciones(mejor.fuente.texto)) {
+      const tokens = normalizar(o).split(' ');
+      const k = tokens.join(' ').indexOf(mejor.tramo);
+      if (k < 0) continue;
+      const indice = tokens.join(' ').slice(0, k).split(' ').filter(Boolean).length;
+      return { fuente: mejor.fuente, texto: fragmento(o, indice), norm: mejor.tramo };
+    }
+    return null;
   }
 
   // Oraciones de un texto que contienen (total o parcialmente) una cita ya normalizada.

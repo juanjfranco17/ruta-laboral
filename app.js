@@ -647,6 +647,7 @@
         <div class="chat" aria-label="Conversación con el asistente de entrevista">
           <div class="chat__cabeza">
             <div class="chat__titulo"><strong>Asistente de entrevista</strong>${insignia}</div>
+            <div class="chat__ayudas" id="ayudas-demo"></div>
             <div id="progreso-temas"></div>
           </div>
           <div class="chat__mensajes" id="mensajes" role="log" aria-live="polite"></div>
@@ -684,11 +685,13 @@
     const entrada = $('#entrada');
     const bloqueada = UI.escribiendo || UI.reproduciendo || E.completa || E.finalizada;
     const borrador = $('#texto-chat') ? $('#texto-chat').value : '';
-    const ayudas = S.esDemo && !E.completa && !E.finalizada ? `
-      <div class="chat__ayudas">
+    const ayudas = '';
+    const zona = $('#ayudas-demo');
+    if (zona) {
+      zona.innerHTML = S.esDemo && !E.completa && !E.finalizada ? `
         <button type="button" class="btn btn--chico ${UI.reproduciendo ? '' : 'btn--azul'}" data-accion="reproducir">${UI.reproduciendo ? 'Detener' : 'Reproducir entrevista de Carlos'}</button>
-        <button type="button" class="btn btn--chico" data-accion="escribir-carlos" ${bloqueada ? 'disabled' : ''}>Escribir la respuesta de Carlos</button>
-      </div>` : '';
+        <button type="button" class="btn btn--chico btn--fantasma" data-accion="escribir-carlos" ${bloqueada ? 'disabled' : ''}>Escribir su respuesta</button>` : '';
+    }
     if ((E.completa || E.finalizada) && !UI.escribiendo) {
       entrada.innerHTML = E.finalizada
         ? `<div class="chat__fin"><p>La entrevista está finalizada.</p><a class="btn btn--primario" href="#ficha">Ver la ficha de conocimiento</a></div>`
@@ -979,7 +982,7 @@
     const habilidades = F.habilidades.map((h) => `
       <li class="habilidad">
         <div><h4>${esc(nombreHab(h.id))}</h4>
-          <div class="habilidad__meta">${chip(D.habilidad[h.id] ? D.habilidad[h.id].area : '')}${h.origen === 'trabajador' ? chip('Agregada por el trabajador', 'insignia--aviso') : h.origen === 'ia' ? chip('Cita verificada', 'insignia--ok') : chip('Encontrada por reglas', 'insignia--sim')}</div>
+          <div class="habilidad__meta">${chip(D.habilidad[h.id] ? D.habilidad[h.id].area : '')}${h.origen === 'trabajador' ? chip('Agregada por el trabajador', 'insignia--aviso') : h.origen === 'ia' ? chip(h.ajustada ? 'Cita ajustada a sus palabras' : 'Cita verificada', 'insignia--ok') : chip('Encontrada por reglas', 'insignia--sim')}</div>
         </div>
         <button type="button" class="btn btn--fantasma btn--chico" data-accion="quitar-habilidad" data-id="${esc(h.id)}" aria-label="Quitar ${esc(nombreHab(h.id))}">Quitar</button>
         <blockquote class="cita">«${esc(h.evidencia)}»<small>${esc(h.fuente)}</small></blockquote>
@@ -1287,7 +1290,7 @@
     const conversacion = E.mensajes.map((m) => `<p style="margin:6px 0"><b>${m.de === 'trabajador' ? esc(p.nombre) : m.de === 'bot' ? 'Asistente' : 'Aviso'}:</b> ${esc(m.texto)}</p>`).join('');
     const habilidades = S.ficha.habilidades.map((h) => {
       const ev = R.evaluacion[h.id] || 'validada';
-      const origen = h.origen === 'ia' ? chip('IA, cita verificada', 'insignia--ok') : h.origen === 'trabajador' ? chip('Agregada por el trabajador', 'insignia--aviso') : chip('Reglas', 'insignia--sim');
+      const origen = h.origen === 'ia' ? chip(h.ajustada ? 'IA, cita ajustada' : 'IA, cita verificada', 'insignia--ok') : h.origen === 'trabajador' ? chip('Agregada por el trabajador', 'insignia--aviso') : chip('Reglas', 'insignia--sim');
       return `<li class="${ev === 'descartada' ? 'descartada' : ''}">
         <div><strong>${esc(nombreHab(h.id))}</strong>${origen}<q>${esc(h.evidencia)}</q><small>${esc(h.fuente)}</small></div>
         <div class="evaluacion" role="group" aria-label="Evaluación de ${esc(nombreHab(h.id))}">
