@@ -4,7 +4,7 @@ Prototipo académico de una plataforma web con inteligencia artificial para la r
 
 Laboratorio de Inteligencia Artificial Aplicada a la Invención, la Ingeniería y la Gestión Empresarial. Universidad Nacional de Colombia, sede Manizales. Grupo 1, 2026-II.
 
-**Página publicada:** https://ruta-laboral-one.vercel.app
+**Página publicada:** https://ruta-laboral-unal.vercel.app (también responde en https://ruta-laboral-one.vercel.app)
 
 ## Demostración en cinco minutos
 
