@@ -15,7 +15,7 @@
  */
 
 const BASE = process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta';
-const MODELOS_POR_DEFECTO = ['gemini-flash-latest', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash'];
+const MODELOS_POR_DEFECTO = ['gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-3.1-flash-lite', 'gemini-2.5-flash'];
 let modeloActivo = null;
 
 // --------------------------------------------------------------- utilidades
@@ -258,7 +258,7 @@ module.exports = async function handler(req, res) {
       ok: true,
       ia: Boolean(process.env.GEMINI_API_KEY),
       proveedor: 'Google Gemini',
-      modelo: process.env.GEMINI_MODEL || modeloActivo || 'automático',
+      modelo: process.env.GEMINI_MODEL || modeloActivo || MODELOS_POR_DEFECTO[0],
     });
   }
   if (req.method !== 'POST') return res.status(405).json({ error: 'metodo', detalle: 'Método no permitido.' });
