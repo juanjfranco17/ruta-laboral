@@ -1504,7 +1504,7 @@
         : caja('aviso', `<strong>Modo demostración:</strong> ${esc(est.motivo || 'la IA no está disponible.')} El chatbot responde con reglas predefinidas y lo indica en cada mensaje.`)}
       <div class="tabla-envoltura" style="margin-top:20px"><table class="stack">
         <thead><tr><th scope="col">Función</th><th scope="col">Cómo funciona en este prototipo</th><th scope="col">Tipo</th></tr></thead>
-        <tbody>${filas.map(([f, d, [t, cl]]) => `<tr><td data-l="Función"><strong>${f}</strong></td><td data-l="Cómo funciona">${d}</td><td data-l="Tipo">${chip(t, cl)}</td></tr>`).join('')}</tbody>
+        <tbody>${filas.map(([f, d, [t, cl]]) => `<tr><td data-l="Función"><strong>${f}</strong></td><td data-l="Cómo funciona">${d}</td><td data-l="Tipo" class="celda-tipo">${chip(t, cl)}</td></tr>`).join('')}</tbody>
       </table></div>
       <div class="rejilla rejilla--2" style="margin-top:20px">
         <div class="panel"><h3>Dónde quedan los datos</h3><ul class="lista-check" style="margin-top:12px">
@@ -1648,7 +1648,8 @@
   function autoAlto(t) {
     if (!t || !t.isConnected || !t.offsetParent) return;
     t.style.height = 'auto';
-    t.style.height = `${t.scrollHeight + (t.offsetHeight - t.clientHeight)}px`;
+    // Bordes + 3 px de holgura: con escalado de pantalla (125 %) el redondeo dejaba 1 px de más y aparecía una barra.
+    t.style.height = `${t.scrollHeight + (t.offsetHeight - t.clientHeight) + 3}px`;
   }
   function ajustarCuadros() { document.querySelectorAll(CUADROS_CRECEN).forEach(autoAlto); }
 

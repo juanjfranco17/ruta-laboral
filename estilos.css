@@ -307,7 +307,7 @@ small, .pequeno { font-size: 14px; }
 
 .insignia {
   display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
-  font-size: 13px; font-weight: 600; line-height: 1.35; white-space: normal; overflow-wrap: anywhere;
+  font-size: 13px; font-weight: 600; line-height: 1.35; white-space: normal; overflow-wrap: break-word;
   background: var(--wash); color: var(--navy-3); border: 1px solid var(--line);
 }
 .insignia--ok { background: var(--green-wash); color: var(--green-ink); border-color: #bfe3d1; }
@@ -421,6 +421,7 @@ th { font-size: 14px; font-weight: 650; color: var(--muted); background: var(--w
 tr:last-child td { border-bottom: 0; }
 td .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 td .insignia { white-space: normal; }
+td.celda-tipo .insignia { white-space: nowrap; }
 .celda-ocupacion { background: var(--wash); width: 16%; border-right: 1px solid var(--line-2); }
 .celda-ocupacion strong { display: block; font-weight: 600; margin-bottom: 4px; }
 th.flujo::after { content: "→"; margin-left: 8px; color: var(--green); font-weight: 700; }
