@@ -34,7 +34,7 @@
 }
 
 * { box-sizing: border-box; min-width: 0; }
-html { scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
+html { scroll-padding-top: 84px; scroll-padding-bottom: calc(var(--alto-demo, 0px) + 12px); -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   background: var(--paper);
@@ -593,6 +593,7 @@ body.con-demo .toasts { bottom: calc(var(--alto-demo, 96px) + 16px); }
 .demo__puntos i.si { background: var(--green-bright); }
 .demo__acciones { display: flex; gap: 8px; }
 .demo__icono { display: none; font-size: 20px; line-height: 1; }
+.demo__titulo-corto { display: none; }
 
 /* ------------------------------------------------------------- impresión */
 
@@ -684,6 +685,8 @@ body.con-demo .toasts { bottom: calc(var(--alto-demo, 96px) + 16px); }
   .demo__nota, .demo__puntos { display: none; }
   .demo__paso { font-size: 12.5px; }
   .demo__titulo { display: block; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .demo__titulo-largo { display: none; }
+  .demo__titulo-corto { display: inline; }
   .demo__acciones { gap: 6px; }
   .demo__acciones .btn { min-height: 40px; padding: 6px 12px; }
   .demo__icono { display: inline; }

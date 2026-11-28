@@ -843,6 +843,7 @@
     UI.reproduciendo = true;
     UI.detener = false;
     pintarChat();
+    mostrarChatCompleto();
     try {
       if (!S.entrevista.mensajes.length) await iniciarEntrevista();
       while (!S.entrevista.completa && !UI.detener && vistaActual() === 'entrevista') {
@@ -1037,7 +1038,7 @@
       <div class="panel">
         <label class="casilla"><input type="checkbox" data-accion-cambio="revisada" ${F.revisada ? 'checked' : ''}><span><strong>Revisé la ficha y la información es correcta.</strong> Las habilidades que quedan aquí se usan para la matriz y la ruta.</span></label>
         <div class="formulario-pie">
-          <span class="apagado pequeno">${F.guardada ? `Guardada el ${esc(fecha(F.fechaGuardado))}.` : 'Todavía no se ha guardado.'}</span>
+          <span class="apagado pequeno">${F.guardada ? `Guardada el ${esc(fecha(F.fechaGuardado)).replace(/\.$/, '')}.` : 'Todavía no se ha guardado.'}</span>
           <div class="acciones">
             ${F.guardada ? '<a class="btn" href="#matriz">Ver matriz de habilidades</a>' : ''}
             <button type="button" class="btn btn--primario" data-accion="guardar-ficha" ${F.revisada ? '' : 'disabled'}>${F.guardada ? 'Guardar cambios' : 'Guardar ficha'}</button>
@@ -1568,13 +1569,13 @@
   // ======================================================== demostración
 
   const PASOS_DEMO = [
-    { vista: 'perfil', titulo: 'Perfil del trabajador', nota: 'Carlos registra su experiencia. No se piden cédula, dirección ni datos médicos.' },
-    { vista: 'entrevista', titulo: 'Entrevista con el chatbot', nota: 'Oprima «Reproducir entrevista de Carlos». El asistente recorre seis temas con preguntas progresivas.' },
-    { vista: 'ficha', titulo: 'Identificación de conocimientos', nota: 'Cada habilidad trae la frase de Carlos que la respalda. El PLC no aparece: Carlos dijo que no lo maneja.' },
-    { vista: 'matriz', titulo: 'Matriz de habilidades', nota: 'Cobertura = habilidades respaldadas ÷ requisitos del perfil. Es orientativa, no una certificación.' },
-    { vista: 'ruta', titulo: 'Ruta de aprendizaje', nota: 'Se propone el perfil que coincide con sus intereses. Son temas sugeridos, no cursos inventados.' },
-    { vista: 'orientador', titulo: 'Revisión del orientador', nota: 'Una persona valida las habilidades, ajusta la ruta y decide. Elija un estado y guarde la revisión.' },
-    { vista: 'resultado', titulo: 'Resultado final', nota: 'La ruta solo es definitiva después de la revisión humana.' },
+    { vista: 'perfil', titulo: 'Perfil del trabajador', corto: 'Perfil', nota: 'Carlos registra su experiencia. No se piden cédula, dirección ni datos médicos.' },
+    { vista: 'entrevista', titulo: 'Entrevista con el chatbot', corto: 'Entrevista', nota: 'Oprima «Reproducir entrevista de Carlos». El asistente recorre seis temas con preguntas progresivas.' },
+    { vista: 'ficha', titulo: 'Identificación de conocimientos', corto: 'Ficha', nota: 'Cada habilidad trae la frase de Carlos que la respalda. El PLC no aparece: Carlos dijo que no lo maneja.' },
+    { vista: 'matriz', titulo: 'Matriz de habilidades', corto: 'Matriz', nota: 'Cobertura = habilidades respaldadas ÷ requisitos del perfil. Es orientativa, no una certificación.' },
+    { vista: 'ruta', titulo: 'Ruta de aprendizaje', corto: 'Ruta', nota: 'Se propone el perfil que coincide con sus intereses. Son temas sugeridos, no cursos inventados.' },
+    { vista: 'orientador', titulo: 'Revisión del orientador', corto: 'Revisión', nota: 'Una persona valida las habilidades, ajusta la ruta y decide. Elija un estado y guarde la revisión.' },
+    { vista: 'resultado', titulo: 'Resultado final', corto: 'Resultado', nota: 'La ruta solo es definitiva después de la revisión humana.' },
   ];
 
   function renderDemo() {
@@ -1582,7 +1583,7 @@
     if (!S.demo.activa) {
       cont.innerHTML = '';
       document.body.classList.remove('con-demo');
-      document.body.style.removeProperty('--alto-demo');
+      document.documentElement.style.removeProperty('--alto-demo');
       return;
     }
     document.body.classList.add('con-demo');
@@ -1590,7 +1591,7 @@
     const p = PASOS_DEMO[i];
     cont.innerHTML = `<div class="demo" role="region" aria-label="Recorrido de demostración">
       <div class="contenedor demo__fila">
-        <div><span class="demo__paso">Demostración, paso ${i + 1} de ${PASOS_DEMO.length}</span><span class="demo__titulo">${esc(p.titulo)}</span>
+        <div><span class="demo__paso">Demostración, paso ${i + 1} de ${PASOS_DEMO.length}</span><span class="demo__titulo"><span class="demo__titulo-largo">${esc(p.titulo)}</span><span class="demo__titulo-corto" aria-hidden="true">${esc(p.corto)}</span></span>
           <div class="demo__puntos" aria-hidden="true">${PASOS_DEMO.map((_, k) => `<i class="${k <= i ? 'si' : ''}"></i>`).join('')}</div></div>
         <p class="demo__nota">${esc(p.nota)}</p>
         <div class="demo__acciones">
@@ -1607,7 +1608,7 @@
   function ajustarAltoDemo() {
     requestAnimationFrame(() => {
       const barra = $('#demo .demo');
-      if (barra) document.body.style.setProperty('--alto-demo', `${Math.ceil(barra.getBoundingClientRect().height)}px`);
+      if (barra) document.documentElement.style.setProperty('--alto-demo', `${Math.ceil(barra.getBoundingClientRect().height)}px`);
       ajustarAltoChat();
     });
   }
@@ -1619,12 +1620,37 @@
     if (!chat) return;
     const barra = $('#demo .demo');
     const abajo = (barra ? barra.getBoundingClientRect().height : 0) + 16;
+    const movil = window.innerWidth <= 760;
     const arriba = chat.getBoundingClientRect().top + window.scrollY;
-    const disponible = window.innerHeight - arriba - abajo;
-    const minimo = window.innerWidth <= 760 ? 400 : 360;
+    // En computador el chat cabe completo sin desplazar la página. En celular ocupa la
+    // pantalla disponible y, al reproducir o escribir, la página lo muestra entero.
+    const disponible = movil ? window.innerHeight - abajo - 8 : window.innerHeight - arriba - abajo;
+    const minimo = movil ? 400 : 360;
     chat.style.height = `${Math.round(Math.min(760, Math.max(minimo, disponible)))}px`;
   }
-  window.addEventListener('resize', () => { if (S.demo.activa) ajustarAltoDemo(); else ajustarAltoChat(); });
+
+  // Desplaza la página lo justo para que el chat quede entero, por encima de la barra de demostración.
+  function mostrarChatCompleto() {
+    const chat = $('.chat');
+    if (!chat) return;
+    const r = chat.getBoundingClientRect();
+    const barra = $('#demo .demo');
+    const limite = window.innerHeight - (barra ? barra.getBoundingClientRect().height : 0) - 8;
+    if (r.bottom <= limite + 1 && r.top >= 0) return;
+    const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: Math.max(0, window.scrollY + r.bottom - limite), behavior: suave ? 'smooth' : 'auto' });
+  }
+  window.addEventListener('resize', () => { if (S.demo.activa) ajustarAltoDemo(); else ajustarAltoChat(); ajustarCuadros(); });
+
+  // Los cuadros de texto de la ficha y de la revisión crecen con su contenido:
+  // ningún texto queda escondido detrás de una barra de desplazamiento.
+  const CUADROS_CRECEN = 'textarea[data-lista], #observaciones, form[data-form="perfil"] textarea';
+  function autoAlto(t) {
+    if (!t || !t.isConnected || !t.offsetParent) return;
+    t.style.height = 'auto';
+    t.style.height = `${t.scrollHeight + (t.offsetHeight - t.clientHeight)}px`;
+  }
+  function ajustarCuadros() { document.querySelectorAll(CUADROS_CRECEN).forEach(autoAlto); }
 
   // En pantallas angostas el riel es una fila con desplazamiento: se centra el paso actual.
   function centrarPasoActual() {
@@ -1776,8 +1802,14 @@
       requestAnimationFrame(ajustarAltoChat);
       if (!S.entrevista.mensajes.length && !S.entrevista.finalizada) iniciarEntrevista();
     }
+    // Si se avanza con los botones de la página, la barra de demostración sigue a la vista.
+    if (S.demo.activa) {
+      const k = PASOS_DEMO.findIndex((p) => p.vista === v);
+      if (k >= 0 && k !== S.demo.paso) { S.demo.paso = k; guardar(); }
+    }
     renderDemo();
     centrarPasoActual();
+    ajustarCuadros();
     if (arriba) {
       window.scrollTo(0, 0);
       main.focus({ preventScroll: true });
@@ -1842,7 +1874,7 @@
     'escribir-carlos': () => {
       const t = $('#texto-chat');
       const texto = D.CARLOS.respuestas[Math.min(S.entrevista.tema, 5)];
-      if (t && texto) { t.value = texto; t.focus(); }
+      if (t && texto) { t.value = texto; t.focus({ preventScroll: true }); mostrarChatCompleto(); }
     },
     'quitar-habilidad': (el) => {
       const F = S.ficha;
@@ -1933,7 +1965,14 @@
     },
     'observacion-sugerida': () => {
       const t = $('#observaciones');
-      if (t) { t.value = observacionSugerida(); t.focus(); }
+      if (t) {
+        t.value = observacionSugerida();
+        autoAlto(t);
+        t.focus({ preventScroll: true });
+        t.setSelectionRange(0, 0);
+        const err = $('#error-obs');
+        if (err && !err.hidden) { err.hidden = true; t.removeAttribute('aria-invalid'); }
+      }
     },
     equidad: () => {
       const r = M.pruebaEquidad(S.perfil, S.entrevista.respuestas, habilidadesActivas());
@@ -2014,6 +2053,7 @@
 
   document.addEventListener('input', (e) => {
     const t = e.target;
+    if (t.matches && t.matches(CUADROS_CRECEN)) autoAlto(t);
     if (t.id === 'observaciones' && t.value.trim()) {
       const err = $('#error-obs');
       if (err && !err.hidden) { err.hidden = true; t.removeAttribute('aria-invalid'); }
