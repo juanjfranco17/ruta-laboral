@@ -1376,6 +1376,18 @@
     </section></div>`;
   }
 
+  // Observación sugerida para la demostración, escrita a partir de los datos reales del caso.
+  function observacionSugerida() {
+    const p = D.perfil[S.ruta.perfilId];
+    const c = M.cobertura(p, habilidadesActivas());
+    const partes = [];
+    if (c.tiene.length) partes.push(`Las habilidades de ${M.listaNatural(c.tiene.slice(0, 3).map((id) => M.minusculaInicial(nombreHab(id))))} están respaldadas por sus propias palabras.`);
+    const temas = S.ruta.etapas.filter((e) => e.tipo === 'brecha').slice(0, 2).map((e) => M.minusculaInicial(e.titulo));
+    if (temas.length) partes.push(`Antes de inscribirse, verificar la oferta vigente de ${M.listaNatural(temas)} en el SENA u otra entidad.`);
+    partes.push('Ruta aprobada como orientación.');
+    return partes.join(' ');
+  }
+
   function registrar(texto) {
     S.revision.historial.unshift({ t: ahora(), texto });
     S.revision.historial = S.revision.historial.slice(0, 40);
@@ -1626,7 +1638,7 @@
             aceptar: 'Aprobar como orientador', cancelar: 'Seguir revisando',
           });
           if (!ok) return false;
-          aplicarRevision('aprobada', D.CARLOS.observacionSugerida);
+          aplicarRevision('aprobada', observacionSugerida());
         }
         break;
       default:
@@ -1870,7 +1882,7 @@
     },
     'observacion-sugerida': () => {
       const t = $('#observaciones');
-      if (t) { t.value = D.CARLOS.observacionSugerida; t.focus(); }
+      if (t) { t.value = observacionSugerida(); t.focus(); }
     },
     equidad: () => {
       const r = M.pruebaEquidad(S.perfil, S.entrevista.respuestas, habilidadesActivas());

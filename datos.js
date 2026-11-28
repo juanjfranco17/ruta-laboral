@@ -320,7 +320,6 @@ RL.datos = (() => {
       'Sé ver si una pieza está buena a simple vista, sin necesidad de medirla, y sé hacer el mantenimiento básico: engrasar, cambiar filtros y revisar que no haya fugas. Además, a los nuevos les enseño a manejar la máquina; el supervisor siempre me los manda a mí.',
       'Me gustaría aprender más de mantenimiento, sobre todo la parte eléctrica y la neumática, porque las máquinas nuevas traen mucho de eso. Podría estudiar unas seis horas a la semana, mejor si es mixto: algo virtual y algo presencial.',
     ],
-    observacionSugerida: 'Las habilidades de mantenimiento, fallas y seguridad están bien respaldadas por sus ejemplos. Antes de inscribirse, verificar la oferta vigente de electricidad básica y neumática en el SENA u otra entidad. Ruta aprobada como orientación.',
   };
 
   // Panel de empresa: datos ficticios y agregados.
