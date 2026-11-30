@@ -432,7 +432,7 @@ RL.motor = (() => {
     const set = new Set(ids);
     const nombre = (id) => minusculaInicial(D.habilidad[id].nombre);
     const etapas = p.modulos.map((m) => {
-      const faltan = m.cubre.filter((id) => !set.has(id));
+      const faltan = m.cubre.filter((id) => !set.has(id) && p.requisitos.includes(id));
       const ya = m.cubre.filter((id) => set.has(id));
       const partes = [];
       if (faltan.length) partes.push(`Cierra la brecha de: ${listaNatural(faltan.map(nombre))}.`);

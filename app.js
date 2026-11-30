@@ -390,14 +390,14 @@
         <div class="hoja" aria-label="Ejemplo con un caso ficticio: de lo que cuenta un trabajador a una ruta revisada">
           <div class="hoja__celda">
             <div class="hoja__cabeza"><span class="hoja__num">1</span><span class="hoja__etiqueta">Lo que cuenta el trabajador</span></div>
-            <p class="hoja__cita">«Con los años uno aprende a <span class="nw"><mark>reconocer los ruidos</mark><span class="ref">A</span></span>: si la máquina suena distinto al cerrar el molde, la paro, <span class="nw"><mark>mido con el calibrador</mark><span class="ref">B</span></span> y <span class="nw"><mark>reviso la boquilla</mark><span class="ref">C</span></span>.»</p>
+            <p class="hoja__cita">«Con los años uno aprende a <span class="nw"><mark>reconocer los ruidos</mark><span class="ref">A</span></span>: si la máquina suena distinto al cerrar el molde, <span class="nw"><mark>la paro y la bloqueo</mark><span class="ref">B</span></span>, y <span class="nw"><mark>reviso la boquilla</mark><span class="ref">C</span></span>.»</p>
             <p class="hoja__pie">Carlos, operario de producción. Caso ficticio de demostración.</p>
           </div>
           <div class="hoja__celda">
             <div class="hoja__cabeza"><span class="hoja__num">2</span><span class="hoja__etiqueta">Lo que el sistema reconoce</span></div>
             <ul class="hoja__lista">
               <li><span class="ref">A</span><div><strong>Diagnóstico de fallas</strong><span class="apagado">respaldado por su propia frase</span></div></li>
-              <li><span class="ref">B</span><div><strong>Uso de instrumentos de medición</strong><span class="apagado">respaldado por su propia frase</span></div></li>
+              <li><span class="ref">B</span><div><strong>Seguridad industrial</strong><span class="apagado">respaldada por su propia frase</span></div></li>
               <li><span class="ref">C</span><div><strong>Mantenimiento básico</strong><span class="apagado">respaldado por su propia frase</span></div></li>
             </ul>
           </div>

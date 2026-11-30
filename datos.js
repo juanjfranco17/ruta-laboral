@@ -132,20 +132,20 @@ RL.datos = (() => {
   const PERFILES = [
     {
       id: 'mantenimiento_asistido', nombre: 'Técnico(a) de mantenimiento asistido',
-      descripcion: 'Apoya el mantenimiento preventivo y correctivo de los equipos, con herramientas de diagnóstico.',
-      requisitos: ['mantenimiento', 'fallas', 'seguridad', 'medicion', 'electricidad', 'neumatica'],
+      descripcion: 'Inspecciona los equipos y apoya su mantenimiento preventivo, incluidas las partes eléctrica y neumática, trabajando con seguridad.',
+      requisitos: ['calidad', 'seguridad', 'electricidad', 'neumatica'],
       intereses: ['mantenimiento', 'electric', 'neumatic', 'hidraulic', 'reparar', 'arreglar', 'mecanic'],
       // La ruta se organiza en tres módulos cortos (36 h en total), como en el prototipo del informe.
       modulos: [
-        { titulo: 'Seguridad y diagnóstico', horas: 9, dificultad: 'Básica', cubre: ['seguridad', 'fallas'],
+        { titulo: 'Seguridad y diagnóstico', horas: 9, dificultad: 'Básica', cubre: ['seguridad'],
           objetivo: 'Identificar riesgos y describir síntomas sin intervenir fuera de su competencia.',
           temas: ['Seguridad industrial', 'bloqueo y etiquetado', 'diagnóstico inicial'] },
         { titulo: 'Mantenimiento preventivo', horas: 13, dificultad: 'Intermedia', cubre: ['mantenimiento', 'electricidad', 'neumatica'],
           objetivo: 'Conocer rutinas, componentes y registros habituales.',
           temas: ['Lubricación', 'inspección', 'componentes eléctricos y neumáticos básicos', 'lectura de manuales'] },
-        { titulo: 'Acompañamiento técnico', horas: 14, dificultad: 'Intermedia', cubre: ['medicion', 'fallas'],
+        { titulo: 'Acompañamiento técnico', horas: 14, dificultad: 'Intermedia', cubre: ['calidad'],
           objetivo: 'Participar en una rutina asistida y documentar hallazgos.',
-          temas: ['Órdenes de trabajo', 'mediciones y reporte de fallas', 'práctica supervisada'] },
+          temas: ['Órdenes de trabajo', 'inspección y reporte de fallas', 'práctica supervisada'] },
       ],
     },
     {
@@ -347,7 +347,7 @@ RL.datos = (() => {
       anios: '12',
       funciones: 'Arranque y operación de inyectoras, inspección de piezas con calibrador, limpieza y lubricación de los equipos, cambio de moldes con apoyo del mecánico.',
       conocimientos: 'Parámetros de inyección (temperatura y tiempos), lectura de órdenes de producción, uso del calibrador pie de rey.',
-      habilidades: 'Detectar fallas por el sonido de la máquina, identificar piezas defectuosas a simple vista, enseñar a los operarios nuevos.',
+      habilidades: 'Detectar fallas por el sonido de la máquina, identificar piezas defectuosas a simple vista, trabajar con los elementos de protección y bloquear la máquina antes de intervenirla, enseñar a los operarios nuevos.',
       nivel: 'Bachiller',
       intereses: 'Mantenimiento de máquinas, sobre todo la parte eléctrica.',
       horas: '4',
@@ -357,7 +357,7 @@ RL.datos = (() => {
       'Llego, reviso la orden de producción y miro cómo está la inyectora. La arranco siguiendo los pasos de siempre y la cuadro hasta que las piezas salgan bien. Durante el día reviso las piezas, separo las que salen con rebaba y anoto los rechazos en la planilla.',
       'Manejo las inyectoras de 150 y 300 toneladas y el molino donde se muele el material recuperado. De herramientas, uso llaves, el calibrador pie de rey y la pistola de aire para limpiar los moldes. Las inyectoras nuevas traen PLC, pero de eso no sé nada; eso lo maneja el técnico.',
       'Una vez la máquina empezó a sacar piezas incompletas. Yo noté que sonaba distinto al cerrar el molde, como un golpe seco. Paré la máquina, revisé y una boquilla estaba tapada; la limpié con el mecánico y volvió a funcionar. Con los años uno aprende a reconocer esos ruidos.',
-      'El cambio de molde me lo sé de memoria: apagar la máquina, bajar la temperatura, soltar las mangueras del agua, cambiar el molde con el puente grúa y volver a cuadrar los parámetros. También el arranque después de un paro largo, que tiene su truco para que el material no se queme.',
+      'El cambio de molde me lo sé de memoria: apagar la máquina y ponerle el candado de bloqueo antes de meter las manos, ponerme los guantes, bajar la temperatura, soltar las mangueras del agua, cambiar el molde con el puente grúa y volver a cuadrar los parámetros. También el arranque después de un paro largo, que tiene su truco para que el material no se queme.',
       'Sé ver si una pieza está buena a simple vista, sin necesidad de medirla, y sé hacer el mantenimiento básico: engrasar, cambiar filtros y revisar que no haya fugas. Además, a los nuevos les enseño a manejar la máquina; el supervisor siempre me los manda a mí.',
       'Me gustaría aprender más de mantenimiento, sobre todo la parte eléctrica y la neumática, porque las máquinas nuevas traen mucho de eso. Podría estudiar unas cuatro horas a la semana, mejor presencial.',
     ],
