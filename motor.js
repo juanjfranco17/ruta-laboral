@@ -425,38 +425,24 @@ RL.motor = (() => {
   let contadorEtapas = 0;
   const nuevoId = () => 'et' + Date.now().toString(36) + (contadorEtapas++).toString(36);
 
+  // La ruta son los tres módulos del perfil elegido. Las horas son fijas por módulo (estimadas por
+  // el equipo); lo personalizado es qué brechas cierra cada módulo, el motivo y la duración en semanas.
   function generarRuta(perfilId, ids) {
     const p = D.perfil[perfilId];
     const set = new Set(ids);
-    const tiene = p.requisitos.filter((r) => set.has(r));
-    const faltan = p.requisitos.filter((r) => !set.has(r));
-    const etapas = [];
-
-    etapas.push({
-      tipo: 'validacion', habilidad: null, titulo: 'Validación de la experiencia', horas: 4, dificultad: 'Básica',
-      objetivo: tiene.length
-        ? `Revisar con el orientador lo que ya domina (${listaNatural(tiene.map((id) => minusculaInicial(D.habilidad[id].nombre)))}) y reunir evidencias, como fotos o procedimientos escritos.`
-        : 'Revisar con el orientador su experiencia y reunir evidencias de lo que sabe hacer.',
-      motivo: 'Primero se reconoce lo que ya sabe hacer.',
+    const nombre = (id) => minusculaInicial(D.habilidad[id].nombre);
+    const etapas = p.modulos.map((m) => {
+      const faltan = m.cubre.filter((id) => !set.has(id));
+      const ya = m.cubre.filter((id) => set.has(id));
+      const partes = [];
+      if (faltan.length) partes.push(`Cierra la brecha de: ${listaNatural(faltan.map(nombre))}.`);
+      if (ya.length) partes.push(`${faltan.length ? 'Parte de' : 'Refuerza'} lo que ya sabe: ${listaNatural(ya.map(nombre))}.`);
+      return {
+        tipo: 'modulo', habilidad: null, cierra: faltan.length > 0, cubre: [...m.cubre],
+        titulo: m.titulo, objetivo: m.objetivo, temas: [...m.temas], horas: m.horas, dificultad: m.dificultad,
+        motivo: partes.join(' '),
+      };
     });
-
-    const medio = [];
-    for (const id of faltan) {
-      medio.push({ tipo: 'brecha', habilidad: id, ...D.TEMAS[id].base, motivo: `Todavía no hay evidencia de: ${minusculaInicial(D.habilidad[id].nombre)}.` });
-    }
-    for (const id of tiene.filter((x) => D.TEMAS[x].profundizacion).slice(0, 2)) {
-      medio.push({ tipo: 'profundizacion', habilidad: id, ...D.TEMAS[id].profundizacion, motivo: `Aprovecha lo que ya sabe: ${minusculaInicial(D.habilidad[id].nombre)}.` });
-    }
-    medio.sort((a, b) => (ORDEN_DIFICULTAD[a.dificultad] - ORDEN_DIFICULTAD[b.dificultad])
-      || ((a.tipo === 'brecha') === (b.tipo === 'brecha') ? 0 : a.tipo === 'brecha' ? -1 : 1));
-    etapas.push(...medio);
-
-    etapas.push({
-      tipo: 'practica', habilidad: null, titulo: p.practica, horas: 32, dificultad: 'Intermedia',
-      objetivo: 'Aplicar lo aprendido en tareas reales con acompañamiento, si la empresa lo permite.',
-      motivo: 'La ruta cierra con práctica supervisada.',
-    });
-
     for (const e of etapas) { e.id = nuevoId(); e.origen = 'sistema'; }
     return { perfilId, etapas, generada: new Date().toISOString() };
   }
@@ -473,8 +459,8 @@ RL.motor = (() => {
       const semanas = Math.ceil(total / h);
       const meses = Math.max(1, Math.round(semanas / 4.3));
       notas.push(`Con ${h} horas por semana, la ruta completa toma unas ${semanas} semanas (cerca de ${meses} ${meses === 1 ? 'mes' : 'meses'}).`);
-      if (h <= 3) notas.push('Con poco tiempo disponible, conviene avanzar una etapa a la vez.');
-      if (h >= 10) notas.push('Con ese tiempo disponible podría cursar dos etapas a la vez.');
+      if (h <= 3) notas.push('Con poco tiempo disponible, conviene avanzar un módulo a la vez.');
+      if (h >= 10) notas.push('Con ese tiempo disponible podría cursar dos módulos a la vez.');
     }
     const anios = Number(perfil.anios) || 0;
     if (anios >= 5) notas.push(`Con ${anios} años de experiencia, vale la pena preguntar a la entidad formadora si reconoce saberes previos: podría acortar la ruta.`);

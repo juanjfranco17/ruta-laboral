@@ -39,7 +39,7 @@
   const NOMBRE_ROL = { trabajador: 'Trabajador', orientador: 'Orientador', empresa: 'Empresa' };
   const ESTADOS = { sin_enviar: 'Sin enviar', pendiente: 'Pendiente de revisión', aprobada: 'Aprobada', ajustes: 'Requiere ajustes', rechazada: 'Rechazada' };
   const CLASE_ESTADO = { sin_enviar: '', pendiente: 'insignia--sim', aprobada: 'insignia--ok', ajustes: 'insignia--aviso', rechazada: 'insignia--peligro' };
-  const TIPO_ETAPA = { validacion: 'Validación', brecha: 'Tema sugerido', profundizacion: 'Profundiza lo que ya sabe', practica: 'Práctica', orientador: 'Agregada por el orientador' };
+  const TIPO_ETAPA = { modulo: 'Módulo', validacion: 'Validación', brecha: 'Tema sugerido', profundizacion: 'Profundiza lo que ya sabe', practica: 'Práctica', orientador: 'Agregada por el orientador' };
   const SENA = 'https://www.sena.edu.co';
 
   function caja(tipo, html) {
@@ -390,23 +390,23 @@
         <div class="hoja" aria-label="Ejemplo con un caso ficticio: de lo que cuenta un trabajador a una ruta revisada">
           <div class="hoja__celda">
             <div class="hoja__cabeza"><span class="hoja__num">1</span><span class="hoja__etiqueta">Lo que cuenta el trabajador</span></div>
-            <p class="hoja__cita">«Con los años uno aprende a <span class="nw"><mark>reconocer los ruidos</mark><span class="ref">A</span></span>: si la máquina suena distinto al cerrar el molde, <span class="nw"><mark>la paro y la bloqueo</mark><span class="ref">B</span></span>, y <span class="nw"><mark>reviso la boquilla</mark><span class="ref">C</span></span>.»</p>
+            <p class="hoja__cita">«Con los años uno aprende a <span class="nw"><mark>reconocer los ruidos</mark><span class="ref">A</span></span>: si la máquina suena distinto al cerrar el molde, la paro, <span class="nw"><mark>mido con el calibrador</mark><span class="ref">B</span></span> y <span class="nw"><mark>reviso la boquilla</mark><span class="ref">C</span></span>.»</p>
             <p class="hoja__pie">Carlos, operario de producción. Caso ficticio de demostración.</p>
           </div>
           <div class="hoja__celda">
             <div class="hoja__cabeza"><span class="hoja__num">2</span><span class="hoja__etiqueta">Lo que el sistema reconoce</span></div>
             <ul class="hoja__lista">
               <li><span class="ref">A</span><div><strong>Diagnóstico de fallas</strong><span class="apagado">respaldado por su propia frase</span></div></li>
-              <li><span class="ref">B</span><div><strong>Seguridad industrial</strong><span class="apagado">respaldada por su propia frase</span></div></li>
+              <li><span class="ref">B</span><div><strong>Uso de instrumentos de medición</strong><span class="apagado">respaldado por su propia frase</span></div></li>
               <li><span class="ref">C</span><div><strong>Mantenimiento básico</strong><span class="apagado">respaldado por su propia frase</span></div></li>
             </ul>
           </div>
           <div class="hoja__celda">
             <div class="hoja__cabeza"><span class="hoja__num">3</span><span class="hoja__etiqueta">Hacia dónde puede ir</span></div>
             <ol class="mini-ruta">
-              <li>Electricidad básica industrial<span>Tema sugerido</span></li>
-              <li>Neumática e hidráulica básica<span>Tema sugerido</span></li>
-              <li>Mantenimiento planificado<span>Profundiza lo que ya sabe</span></li>
+              <li>Seguridad y diagnóstico<span>Módulo 1 · 9 horas</span></li>
+              <li>Mantenimiento preventivo<span>Módulo 2 · 13 horas</span></li>
+              <li>Acompañamiento técnico<span>Módulo 3 · 14 horas</span></li>
             </ol>
             <div class="hoja__revision">${sello('aprobada')}<p>Una persona orientadora revisa la ruta antes de que sea definitiva.</p></div>
           </div>
@@ -1073,7 +1073,7 @@
             <span class="apagado pequeno">${f.tiene.length} de ${f.perfil.requisitos.length} requisitos con evidencia</span>
             ${h && h.porcentaje !== f.porcentaje ? `<span class="pequeno">Con lo seleccionado: <b>${h.porcentaje} %</b></span><div class="cobertura__barra"><i class="hipotesis" style="width:${h.porcentaje}%"></i></div>` : ''}</div>
           <button type="button" class="btn btn--chico" data-accion="motivo" data-id="${f.perfil.id}">Ver motivo</button></div></td>
-        <td data-l="Capacitación necesaria">${f.faltan.length ? `<ul style="list-style:none;display:grid;gap:6px">${f.faltan.map((id) => `<li>${esc(D.TEMAS[id].base.titulo)}</li>`).join('')}</ul><span class="apagado pequeno">Temas sugeridos</span>` : '<span class="apagado">Sin brechas en este perfil</span>'}</td>
+        <td data-l="Capacitación necesaria">${f.faltan.length ? `<ul style="list-style:none;display:grid;gap:6px">${modulosQueCierran(f.perfil, f.faltan).map((m) => `<li>${esc(m.titulo)} <span class="apagado pequeno">(${m.horas} h)</span></li>`).join('')}</ul><span class="apagado pequeno">Módulos sugeridos</span>` : '<span class="apagado">Sin brechas en este perfil</span>'}</td>
       </tr>`;
     }).join('');
     return conRiel('matriz', `
@@ -1107,7 +1107,7 @@
         const h = evid[id];
         return `<li style="padding:10px 0;border-bottom:1px solid var(--line-2)"><strong>${esc(nombreHab(id))}</strong> ${chip('Con evidencia', 'insignia--ok')}<blockquote class="cita" style="margin-top:6px">«${esc(h ? h.evidencia : '')}»<small>${esc(h ? h.fuente : '')}</small></blockquote></li>`;
       }
-      return `<li style="padding:10px 0;border-bottom:1px solid var(--line-2)"><strong>${esc(nombreHab(id))}</strong> ${chip('Sin evidencia todavía', 'insignia--sim')}<p class="apagado pequeno" style="margin-top:4px">Tema sugerido: ${esc(D.TEMAS[id].base.titulo)}.</p></li>`;
+      return `<li style="padding:10px 0;border-bottom:1px solid var(--line-2)"><strong>${esc(nombreHab(id))}</strong> ${chip('Sin evidencia todavía', 'insignia--sim')}<p class="apagado pequeno" style="margin-top:4px">Se trabaja en el módulo «${esc((modulosQueCierran(p, [id])[0] || {}).titulo || D.TEMAS[id].base.titulo)}».</p></li>`;
     }).join('');
     abrirModal(`
       <h2>${esc(p.nombre)}</h2>
@@ -1125,6 +1125,11 @@
 
   // ================================================================== ruta
 
+  // Módulos del perfil que trabajan las habilidades indicadas (sin repetir).
+  function modulosQueCierran(perfil, ids) {
+    return (perfil.modulos || []).filter((m) => m.cubre.some((id) => ids.includes(id)));
+  }
+
   function asegurarRuta() {
     const id = perfilElegido();
     if (!S.ruta || S.ruta.perfilId !== id) {
@@ -1136,7 +1141,9 @@
 
   function etapaHTML(e, i, { editable = false, total = 0 } = {}) {
     const semanas = M.semanasEtapa(e.horas, S.perfil.horas);
-    const marcas = [chip(TIPO_ETAPA[e.tipo] || 'Etapa', e.tipo === 'brecha' ? 'insignia--sim' : e.tipo === 'orientador' ? 'insignia--aviso' : '')];
+    const marcas = [e.tipo === 'modulo'
+      ? chip(e.cierra ? 'Cierra brechas' : 'Refuerza lo que ya sabe', e.cierra ? 'insignia--sim' : 'insignia--ok')
+      : chip(TIPO_ETAPA[e.tipo] || 'Etapa', e.tipo === 'brecha' ? 'insignia--sim' : e.tipo === 'orientador' ? 'insignia--aviso' : '')];
     if (e.editada) marcas.push(chip('Ajustada por el orientador', 'insignia--aviso'));
     const edicion = editable ? `
       <div class="etapa__editar">
@@ -1150,7 +1157,8 @@
       <span class="etapa__num">${i + 1}</span>
       <div class="etapa__cuerpo">
         <div class="etapa__cabeza"><h3>${esc(e.titulo)}</h3><div class="acciones" style="gap:6px">${marcas.join('')}</div></div>
-        <p>${esc(e.objetivo)}</p>
+        <p>${e.temas ? '<b>Objetivo:</b> ' : ''}${esc(e.objetivo)}</p>
+        ${e.temas && e.temas.length ? `<p class="etapa__temas"><b>Temas sugeridos:</b> ${esc(e.temas.join('; '))}.</p>` : ''}
         <div class="etapa__meta"><span>Dificultad <b>${esc(e.dificultad)}</b></span><span>Duración estimada <b>${esc(e.horas)} h</b>${semanas ? (semanas === 1 ? ' (una semana)' : ` (unas ${semanas} semanas)`) : ''}</span><span>Modalidad <b>${esc((S.perfil.modalidad || '').toLowerCase() || 'por definir')}</b></span></div>
         ${e.motivo ? `<p class="etapa__motivo">${esc(e.motivo)}</p>` : ''}
         ${edicion}
@@ -1163,7 +1171,7 @@
     const h = Number(S.perfil.horas) || 0;
     const semanas = h ? Math.ceil(horas / h) : null;
     return `<div class="totales">
-      <div><span>Etapas</span><strong>${S.ruta.etapas.length}</strong></div>
+      <div><span>Módulos</span><strong>${S.ruta.etapas.length}</strong></div>
       <div><span>Horas estimadas</span><strong>${horas}</strong></div>
       <div><span>Duración a ${h} h por semana</span><strong>${semanas ? `${semanas} semanas` : '—'}</strong></div>
       <div><span>Modalidad</span><strong>${esc(S.perfil.modalidad || '—')}</strong></div>
@@ -1191,7 +1199,7 @@
       ? `<div class="formulario-pie"><span class="apagado pequeno">La ruta no es definitiva hasta que la revise una persona orientadora.</span><button type="button" class="btn btn--primario" data-accion="enviar-revision">Enviar a revisión del orientador</button></div>`
       : `<div class="formulario-pie"><span>Estado de la revisión: ${chip(ESTADOS[estado], CLASE_ESTADO[estado])}</span><a class="btn btn--primario" href="#resultado">Ver resultado</a></div>`;
     return conRiel('ruta', `
-      ${cabeza({ paso: 'Paso 5 de 7', titulo: 'Ruta personalizada de reconversión', texto: 'Ordena temas de capacitación según lo que la persona ya sabe, lo que le falta para el perfil elegido y su tiempo disponible.' })}
+      ${cabeza({ paso: 'Paso 5 de 7', titulo: 'Ruta personalizada de reconversión', texto: 'Organiza la capacitación en tres módulos cortos según lo que la persona ya sabe, lo que le falta para el perfil elegido y su tiempo disponible.' })}
       <div class="panel">
         <h3>Perfil laboral de interés</h3>
         <p class="apagado pequeno" style="margin:4px 0 14px">Se propone el que coincide con sus intereses. La persona decide.</p>
@@ -1312,7 +1320,7 @@
     const n = S.ruta.etapas.length;
     const etapas = S.ruta.etapas.map((e, i) => `<tr>
       <td data-l="Orden"><span class="etapa__num" style="width:34px;height:34px;font-size:15px">${i + 1}</span></td>
-      <td data-l="Etapa"><strong>${esc(e.titulo)}</strong><div class="acciones" style="gap:6px;margin-top:6px">${chip(TIPO_ETAPA[e.tipo] || 'Etapa', e.tipo === 'brecha' ? 'insignia--sim' : e.tipo === 'orientador' ? 'insignia--aviso' : '')}${e.editada ? chip('Ajustada', 'insignia--aviso') : ''}</div></td>
+      <td data-l="Módulo"><strong>${esc(e.titulo)}</strong><div class="acciones" style="gap:6px;margin-top:6px">${chip(TIPO_ETAPA[e.tipo] || 'Etapa', e.tipo === 'brecha' ? 'insignia--sim' : e.tipo === 'orientador' ? 'insignia--aviso' : '')}${e.editada ? chip('Ajustada', 'insignia--aviso') : ''}</div></td>
       <td data-l="Dificultad">${esc(e.dificultad)}</td>
       <td data-l="Horas"><label class="oculto-visual" for="h-${e.id}">Horas de la etapa ${i + 1}</label><input type="number" id="h-${e.id}" min="1" max="400" value="${esc(e.horas)}" data-etapa-horas="${e.id}"></td>
       <td data-l="Acciones"><div class="acciones">
@@ -1360,15 +1368,15 @@
       </div>
       <div class="panel" style="margin-top:20px">
         <div class="panel__cabeza"><h2 style="font-size:24px">Ruta recomendada</h2>${chip(D.perfil[S.ruta.perfilId].nombre)}
-          <p>Puede cambiar las horas, reordenar o quitar etapas y agregar temas del catálogo.</p></div>
+          <p>Puede cambiar las horas, reordenar o quitar módulos y agregar temas del catálogo.</p></div>
         ${totalesRuta()}
         <div class="tabla-envoltura" style="margin-top:14px"><table class="stack tabla-ruta">
-          <thead><tr><th scope="col">Orden</th><th scope="col">Etapa</th><th scope="col">Dificultad</th><th scope="col">Horas</th><th scope="col"><span class="oculto-visual">Acciones</span></th></tr></thead>
+          <thead><tr><th scope="col">Orden</th><th scope="col">Módulo</th><th scope="col">Dificultad</th><th scope="col">Horas</th><th scope="col"><span class="oculto-visual">Acciones</span></th></tr></thead>
           <tbody>${etapas}</tbody></table></div>
         <form data-form="agregar-etapa" class="acciones" style="margin-top:14px" novalidate>
           <label class="oculto-visual" for="nueva-etapa">Tema para agregar</label>
           <select id="nueva-etapa" name="tema" style="max-width:360px"><option value="">Agregar un tema del catálogo</option>${temasCatalogo.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select>
-          <button type="submit" class="btn btn--chico">Agregar etapa</button>
+          <button type="submit" class="btn btn--chico">Agregar a la ruta</button>
           <button type="button" class="btn btn--fantasma btn--chico" data-accion="recalcular-ruta">Recalcular con las habilidades activas</button>
         </form>
       </div>
@@ -1393,8 +1401,8 @@
     const c = M.cobertura(p, habilidadesActivas());
     const partes = [];
     if (c.tiene.length) partes.push(`Las habilidades de ${M.listaNatural(c.tiene.slice(0, 3).map((id) => M.minusculaInicial(nombreHab(id))))} están respaldadas por sus propias palabras.`);
-    const temas = S.ruta.etapas.filter((e) => e.tipo === 'brecha').slice(0, 2).map((e) => M.minusculaInicial(e.titulo));
-    if (temas.length) partes.push(`Antes de inscribirse, verificar la oferta vigente de ${M.listaNatural(temas)} en el SENA u otra entidad.`);
+    const mods = modulosQueCierran(p, c.faltan).map((m) => `«${m.titulo}»`);
+    if (mods.length) partes.push(`Antes de inscribirse, verificar en el SENA u otra entidad la oferta vigente para ${mods.length === 1 ? 'el módulo' : 'los módulos'} ${M.listaNatural(mods)}.`);
     partes.push('Ruta aprobada como orientación.');
     return partes.join(' ');
   }
@@ -1493,7 +1501,7 @@
       ['Entrevista conversacional', conectada ? 'Modelo Gemini de Google, llamado desde un servidor seguro (función de Vercel). Si falla, la entrevista sigue con reglas predefinidas.' : 'Reglas predefinidas en el navegador: preguntas por tema, repreguntas y reconocimiento de palabras clave.', conectada ? ['IA real', 'insignia--ia'] : ['Simulación', 'insignia--sim']],
       ['Identificación de habilidades', conectada ? 'Gemini propone habilidades del catálogo con una cita textual. El navegador verifica que la cita esté en las palabras del trabajador y descarta lo que no cumpla.' : 'Palabras clave por habilidad, con detección de negaciones («de eso no sé nada»).', conectada ? ['IA real + verificación', 'insignia--ia'] : ['Reglas', 'insignia--sim']],
       ['Matriz de habilidades', 'Reglas fijas: cobertura = 100 × habilidades respaldadas ÷ requisitos del perfil.', ['Reglas, sin IA', '']],
-      ['Ruta de aprendizaje', 'Catálogo fijo de temas sugeridos con horas estimadas por el equipo. No se inventan cursos, fechas ni enlaces.', ['Reglas, sin IA', '']],
+      ['Ruta de aprendizaje', 'Tres módulos por perfil, con temas sugeridos y horas estimadas por el equipo. No se inventan cursos, fechas ni enlaces.', ['Reglas, sin IA', '']],
       ['Revisión', 'Una persona orientadora valida, ajusta y decide.', ['Persona', 'insignia--ok']],
       ['Panel de empresa', 'Datos agregados ficticios de una planta de demostración.', ['Datos ficticios', 'insignia--aviso']],
     ];
@@ -1558,7 +1566,7 @@
         <p><b>${esc(p.nombre)}</b>, ${esc(p.ocupacion)}.</p>
         <p>Perfil de interés: <b>${esc(D.perfil[S.ruta.perfilId].nombre)}</b>. Estado: <b>${esc(ESTADOS[R.estado])}</b>${R.fecha ? ` el ${esc(fechaLarga(R.fecha))}` : ''}.</p>
         ${R.observaciones ? `<h2>Observaciones del orientador</h2><p class="cita-imp">${esc(R.observaciones)}</p>` : ''}
-        <h2>Etapas</h2><ol>${S.ruta.etapas.map((e) => `<li><b>${esc(e.titulo)}</b> (${esc(TIPO_ETAPA[e.tipo] || '')}, ${esc(e.dificultad)}, ${esc(e.horas)} h). ${esc(e.objetivo)}</li>`).join('')}</ol>
+        <h2>Módulos</h2><ol>${S.ruta.etapas.map((e) => `<li><b>${esc(e.titulo)}</b> (${esc(e.dificultad)}, ${esc(e.horas)} h). ${esc(e.objetivo)}${e.temas ? ` Temas sugeridos: ${esc(e.temas.join('; '))}.` : ''}</li>`).join('')}</ol>
         <p>Total estimado: ${M.horasTotales(S.ruta)} horas. ${M.notasRuta(p, S.ruta).map(esc).join(' ')}</p>
         <p class="pie-imp">Temas de capacitación sugeridos, no cursos verificados: consulte la oferta vigente del SENA u otras entidades. Esta orientación no garantiza empleo ni reemplaza la orientación profesional.</p>`;
     }
@@ -1573,7 +1581,7 @@
     { vista: 'entrevista', titulo: 'Entrevista con el chatbot', corto: 'Entrevista', nota: 'Oprima «Reproducir entrevista de Carlos». El asistente recorre seis temas con preguntas progresivas.' },
     { vista: 'ficha', titulo: 'Identificación de conocimientos', corto: 'Ficha', nota: 'Cada habilidad trae la frase de Carlos que la respalda. El PLC no aparece: Carlos dijo que no lo maneja.' },
     { vista: 'matriz', titulo: 'Matriz de habilidades', corto: 'Matriz', nota: 'Cobertura = habilidades respaldadas ÷ requisitos del perfil. Es orientativa, no una certificación.' },
-    { vista: 'ruta', titulo: 'Ruta de aprendizaje', corto: 'Ruta', nota: 'Se propone el perfil que coincide con sus intereses. Son temas sugeridos, no cursos inventados.' },
+    { vista: 'ruta', titulo: 'Ruta de aprendizaje', corto: 'Ruta', nota: 'Tres módulos hacia el perfil que coincide con sus intereses. Son temas sugeridos, no cursos inventados.' },
     { vista: 'orientador', titulo: 'Revisión del orientador', corto: 'Revisión', nota: 'Una persona valida las habilidades, ajusta la ruta y decide. Elija un estado y guarde la revisión.' },
     { vista: 'resultado', titulo: 'Resultado final', corto: 'Resultado', nota: 'La ruta solo es definitiva después de la revisión humana.' },
   ];
@@ -1943,7 +1951,7 @@
       const j = i + Number(el.dataset.dir);
       if (i < 0 || j < 0 || j >= l.length) return;
       [l[i], l[j]] = [l[j], l[i]];
-      registrar(`Etapa «${l[j].titulo}» movida a la posición ${j + 1}.`);
+      registrar(`Módulo «${l[j].titulo}» movido a la posición ${j + 1}.`);
       guardar();
       render();
     },
@@ -1951,9 +1959,9 @@
       const e = S.ruta.etapas.find((x) => x.id === el.dataset.id);
       if (!e) return;
       S.ruta.etapas = S.ruta.etapas.filter((x) => x.id !== el.dataset.id);
-      registrar(`Etapa «${e.titulo}» quitada de la ruta.`);
+      registrar(`Módulo «${e.titulo}» quitado de la ruta.`);
       guardar();
-      aviso('Etapa quitada.');
+      aviso('Módulo quitado.');
       render();
     },
     'recalcular-ruta': async () => {
@@ -2035,10 +2043,10 @@
       if (!v) { aviso('Elige un tema para agregar.', 'aviso'); return; }
       const [id, nivel] = v.split('|');
       const t = D.TEMAS[id][nivel];
-      S.ruta.etapas.splice(Math.max(0, S.ruta.etapas.length - 1), 0, { ...t, id: 'et' + Date.now().toString(36), tipo: 'orientador', habilidad: id, motivo: 'Agregada por el orientador.', origen: 'orientador' });
-      registrar(`Etapa agregada: «${t.titulo}».`);
+      S.ruta.etapas.push({ ...t, id: 'et' + Date.now().toString(36), tipo: 'orientador', habilidad: id, motivo: 'Agregado por el orientador.', origen: 'orientador' });
+      registrar(`Tema agregado a la ruta: «${t.titulo}».`);
       guardar();
-      aviso('Etapa agregada a la ruta.');
+      aviso('Tema agregado a la ruta.');
       render();
     }
     if (tipo === 'revision') guardarRevision(form);

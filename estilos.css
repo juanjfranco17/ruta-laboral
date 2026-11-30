@@ -464,6 +464,7 @@ th.flujo::after { content: "→"; margin-left: 8px; color: var(--green); font-we
 .etapa__meta b { color: var(--ink); font-weight: 600; }
 .etapa p { margin-top: 8px; }
 .etapa__motivo { font-size: 14.5px; color: var(--muted); }
+.etapa__temas { margin-top: 6px; }
 .etapa__editar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); align-items: center; }
 .etapa__editar input { width: 90px; padding: 6px 10px; }
 .totales { display: flex; flex-wrap: wrap; gap: 10px 28px; padding: 16px 18px; border-radius: var(--r-m); background: var(--navy); color: #fff; }

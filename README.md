@@ -57,7 +57,7 @@ No hay dependencias ni paso de compilación.
 | Entrevista conversacional | Gemini, llamado desde la función de servidor. Si falla o no hay clave, sigue con reglas predefinidas y lo indica en cada mensaje. | IA real, con respaldo simulado |
 | Identificación de habilidades | Gemini propone habilidades del catálogo con una cita textual. El navegador verifica que la cita esté en las palabras del trabajador, que no venga de sus intereses y que no sea una negación; si no cumple, se descarta y se explica por qué. | IA real + verificación por reglas |
 | Matriz de habilidades | Cobertura = 100 × habilidades respaldadas ÷ requisitos del perfil. | Reglas, sin IA |
-| Ruta de aprendizaje | Catálogo fijo de temas sugeridos con horas estimadas por el equipo. No se inventan cursos, fechas ni enlaces. | Reglas, sin IA |
+| Ruta de aprendizaje | Tres módulos por perfil, con temas sugeridos y horas estimadas por el equipo. No se inventan cursos, fechas ni enlaces. | Reglas, sin IA |
 | Revisión | Persona orientadora. | Humana |
 | Panel de empresa | Datos agregados ficticios. | Datos ficticios |
 
